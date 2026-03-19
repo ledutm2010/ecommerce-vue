@@ -6,11 +6,29 @@ import type { Product } from "./model/product.model"
 import type { Category } from "./model/category.model"
 import { Cart } from "./model/cart.model"
 
+// PrimeVue
+import Button from "primevue/button"
+import DataView from "primevue/dataview"
+import InputNumber from "primevue/inputnumber"
+import ConfirmDialog from "primevue/confirmdialog"
+import Card from "primevue/card"
+import { useConfirm } from "primevue/useconfirm"
+
 export default defineComponent({
   name: "App",
 
   components: {
-    ProductCard
+    ProductCard,
+    Button,
+    DataView,
+    InputNumber,
+    ConfirmDialog,
+    Card
+  },
+
+  setup() {
+    const confirm = useConfirm()
+    return { confirm }
   },
 
   data() {
@@ -21,53 +39,70 @@ export default defineComponent({
 
     return {
       products: [
-        {
-          id: 1,
-          name: "TV 50 Polegadas",
-          price: 2500,
-          image: "",
-          category,
-          discount: 10
-        },
-        {
-          id: 2,
-          name: "Notebook",
-          price: 3500,
-          image: "",
-          category,
-          discount: 15
-        },
-        {
-          id: 3,
-          name: "Smartphone",
-          price: 2000,
-          image: "",
-          category,
-          discount: 5
-        }
+        { id: 1, name: "TV 50 Polegadas", price: 2500, image: "", category, discount: 10 },
+        { id: 2, name: "Notebook", price: 3500, image: "", category, discount: 15 },
+        { id: 3, name: "Smartphone", price: 2000, image: "", category, discount: 5 }
       ] as Product[],
 
       cart: new Cart(),
-
-      cartOpen: false
+      cartOpen: false,
+      darkMode: false
     }
   },
 
   methods: {
     addToCart(product: Product) {
       this.cart.addItem(product, 1)
+      this.cart = new Cart([...this.cart.items])
+      this.cartOpen = true
     },
 
     removeFromCart(product: Product) {
       this.cart.removeItem(product.id)
+      this.cart = new Cart([...this.cart.items])
     },
 
     removeAllFromCart(product: Product) {
-      this.cart.removeAll(product.id)
+      this.confirm.require({
+        message: "Remover todos os itens deste produto?",
+        header: "Confirmação",
+        icon: "pi pi-exclamation-triangle",
+        accept: () => {
+          this.cart.removeAll(product.id)
+          this.cart = new Cart([...this.cart.items])
+        }
+      })
+    },
+
+    updateQuantity(product: Product, quantity: number) {
+      if (quantity <= 0) {
+        this.removeAllFromCart(product)
+        return
+      }
+
+      const current = this.cart.items.find(i => i.product.id === product.id)
+      if (!current) return
+
+      const diff = quantity - current.quantity
+
+      if (diff > 0) {
+        this.cart.addItem(product, diff)
+      } else if (diff < 0) {
+        for (let i = 0; i < Math.abs(diff); i++) {
+          this.cart.removeItem(product.id)
+        }
+      }
+
+      this.cart = new Cart([...this.cart.items])
     },
 
     toggleCart() {
       this.cartOpen = !this.cartOpen
+    },
+
+    toggleDarkMode() {
+      this.darkMode = !this.darkMode
+      document.documentElement.classList.toggle("dark")
     },
 
     formatCurrency(value: number): string {
@@ -91,24 +126,40 @@ export default defineComponent({
 </script>
 
 <template>
-  <div class="app">
+  <div :class="darkMode ? 'dark bg-gray-900 text-white' : 'bg-gray-100 text-black'" class="min-h-screen">
+
+    <ConfirmDialog />
 
     <!-- HEADER -->
-    <header class="header">
-      <h1 class="logo">🛍️ DevStore</h1>
+    <header class="flex justify-between items-center p-4 bg-blue-600 text-white">
+      <h1 class="text-xl font-bold">🛍️ DevStore</h1>
 
-      <button class="cart-button" @click="toggleCart">
-        🛒
-        <span class="badge">{{ totalItems }}</span>
-      </button>
+      <div class="flex gap-4 items-center">
+
+        <!-- DARK MODE -->
+        <Button icon="pi pi-moon" @click="toggleDarkMode" />
+
+        <!-- CARRINHO COM BADGE -->
+        <div class="relative">
+          <Button icon="pi pi-shopping-cart" @click="toggleCart" />
+
+          <span
+            v-if="totalItems > 0"
+            class="absolute -top-2 -right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full animate-bounce"
+          >
+            {{ totalItems }}
+          </span>
+        </div>
+
+      </div>
     </header>
 
-    <!-- CONTEÚDO -->
-    <main class="container">
+    <!-- PRODUTOS -->
+    <main class="p-6 max-w-7xl mx-auto">
 
-      <h2 class="title">Produtos</h2>
+      <h2 class="text-2xl font-bold mb-4">Produtos</h2>
 
-      <div class="products">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         <ProductCard
           v-for="product in products"
           :key="product.id"
@@ -119,208 +170,90 @@ export default defineComponent({
 
     </main>
 
-    <!-- OVERLAY -->
-    <div v-if="cartOpen" class="overlay" @click="toggleCart"></div>
+    <!-- OVERLAY (não bloqueia clique) -->
+    <div v-if="cartOpen" class="fixed inset-0 bg-black/30 pointer-events-none z-40"></div>
 
-    <!-- CARRINHO -->
-    <div class="drawer" :class="{ open: cartOpen }">
+    <!-- DRAWER -->
+    <div
+      class="fixed top-0 right-0 w-96 h-full bg-white dark:bg-gray-800 shadow-xl transition-all duration-300 ease-in-out z-50"
+      :class="cartOpen ? 'translate-x-0' : 'translate-x-full'"
+    >
 
-      <div class="drawer-header">
-        <h2>🛒 Seu Carrinho</h2>
-        <button class="close" @click="toggleCart">✕</button>
+      <div class="flex justify-between p-4 border-b">
+        <h2 class="text-lg font-bold">Carrinho</h2>
+        <Button icon="pi pi-times" @click="toggleCart" />
       </div>
 
-      <div v-if="cart.items.length === 0" class="empty">
-        <p>Seu carrinho está vazio 😢</p>
+      <!-- EMPTY STATE -->
+      <Card v-if="cart.items.length === 0" class="m-4 text-center p-6">
+        <template #content>
+          <i class="pi pi-shopping-cart text-4xl text-gray-400 mb-3"></i>
+          <p class="text-gray-500">Seu carrinho está vazio</p>
+        </template>
+      </Card>
+
+      <!-- LISTA -->
+      <DataView :value="cart.items" layout="list" v-else>
+        <template #list="{ items }">
+          <div>
+            <div
+              v-for="item in items"
+              :key="item.product.id"
+              class="p-4 border-b flex justify-between items-center gap-3 flex-wrap"
+            >
+
+              <div>
+                <strong>{{ item.product.name }}</strong>
+                <p class="text-sm text-gray-500">
+                  {{ formatCurrency(item.product.price) }}
+                </p>
+
+                <!-- SUBTOTAL -->
+                <p class="text-sm font-semibold text-green-600">
+                  {{ formatCurrency(item.product.price * item.quantity) }}
+                </p>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <InputNumber
+                  :modelValue="item.quantity"
+                  @update:modelValue="val => updateQuantity(item.product, val)"
+                  showButtons
+                  buttonLayout="horizontal"
+                  incrementButtonIcon="pi pi-plus"
+                  decrementButtonIcon="pi pi-minus"
+                  :min="0"
+                />
+
+                <Button
+                  icon="pi pi-trash"
+                  severity="danger"
+                  @click="removeAllFromCart(item.product)"
+                />
+              </div>
+
+            </div>
+          </div>
+        </template>
+      </DataView>
+
+      <!-- TOTAL -->
+      <div class="p-4 border-t flex justify-between font-bold">
+        <span>Total</span>
+        <span>{{ formatCurrency(finalPrice) }}</span>
       </div>
 
-      <div v-else class="items">
-        <div
-          v-for="item in cart.items"
-          :key="item.product.id"
-          class="cart-item"
-        >
-          <div class="info">
-            <strong>{{ item.product.name }}</strong>
-            <p>Qtd: {{ item.quantity }}</p>
-          </div>
-
-          <div class="actions">
-            <button @click="addToCart(item.product)">+</button>
-            <button @click="removeFromCart(item.product)">-</button>
-            <button class="remove" @click="removeAllFromCart(item.product)">
-              🗑
-            </button>
-          </div>
-        </div>
-
-        <div class="total">
-          <span>Total</span>
-          <strong>{{ formatCurrency(finalPrice) }}</strong>
-        </div>
+      <!-- FINALIZAR -->
+      <div class="p-4">
+        <Button
+          label="Finalizar compra"
+          icon="pi pi-credit-card"
+          class="w-full"
+          severity="success"
+        />
       </div>
 
     </div>
 
   </div>
 </template>
-
-<style>
-* {
-  box-sizing: border-box;
-  font-family: Arial, sans-serif;
-}
-
-body {
-  margin: 0;
-  background: #f5f7fa;
-}
-
-/* APP */
-.app {
-  min-height: 100vh;
-}
-
-/* HEADER */
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 15px 30px;
-  background: #1976d2;
-  color: white;
-}
-
-.logo {
-  margin: 0;
-}
-
-/* BOTÃO CARRINHO */
-.cart-button {
-  position: relative;
-  background: white;
-  border: none;
-  padding: 10px 15px;
-  border-radius: 10px;
-  cursor: pointer;
-  font-size: 18px;
-}
-
-.badge {
-  position: absolute;
-  top: -5px;
-  right: -5px;
-  background: red;
-  color: white;
-  font-size: 12px;
-  padding: 3px 6px;
-  border-radius: 50%;
-}
-
-/* CONTAINER */
-.container {
-  padding: 30px;
-  max-width: 1200px;
-  margin: auto;
-}
-
-.title {
-  margin-bottom: 20px;
-}
-
-/* GRID PRODUTOS */
-.products {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 20px;
-}
-
-/* OVERLAY */
-.overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0,0,0,0.5);
-  z-index: 90;
-}
-
-/* DRAWER */
-.drawer {
-  position: fixed;
-  top: 0;
-  right: -350px;
-  width: 320px;
-  height: 100%;
-  background: white;
-  box-shadow: -6px 0 20px rgba(0,0,0,0.2);
-  transition: 0.3s;
-  z-index: 100;
-  display: flex;
-  flex-direction: column;
-}
-
-.drawer.open {
-  right: 0;
-}
-
-/* HEADER DRAWER */
-.drawer-header {
-  display: flex;
-  justify-content: space-between;
-  padding: 15px;
-  border-bottom: 1px solid #eee;
-}
-
-.close {
-  border: none;
-  background: none;
-  font-size: 18px;
-  cursor: pointer;
-}
-
-/* ITEMS */
-.items {
-  flex: 1;
-  overflow-y: auto;
-  padding: 15px;
-}
-
-.cart-item {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 15px;
-}
-
-/* ACTIONS */
-.actions button {
-  border: none;
-  margin-left: 5px;
-  padding: 5px 8px;
-  border-radius: 6px;
-  background: #1976d2;
-  color: white;
-  cursor: pointer;
-}
-
-.actions .remove {
-  background: #e53935;
-}
-
-/* TOTAL */
-.total {
-  padding: 15px;
-  border-top: 1px solid #eee;
-  font-size: 18px;
-  display: flex;
-  justify-content: space-between;
-}
-
-/* EMPTY */
-.empty {
-  padding: 20px;
-  text-align: center;
-  color: gray;
-}
-</style>

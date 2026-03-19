@@ -9,35 +9,42 @@ export class Cart {
     constructor(public items: CartItem[] = []) {}
 
     addItem(product: Product, quantity: number) {
-        const item = this.items.find(
+        const exists = this.items.some(
             item => item.product.id === product.id
         )
 
-        if (item) {
-            item.quantity += quantity
-        } else {
-            this.items.push({
-                product,
-                quantity
+        if (exists) {
+            this.items = this.items.map(item => {
+                if (item.product.id === product.id) {
+                    return {
+                        ...item,
+                        quantity: item.quantity + quantity
+                    }
+                }
+                return item
             })
+        } else {
+            this.items = [
+                ...this.items,
+                { product, quantity }
+            ]
         }
     }
 
     removeItem(productId: number) {
-        const index = this.items.findIndex(
-            item => item.product.id === productId
-        )
-
-        if (index !== -1) {
-            if (this.items[index].quantity > 1) {
-                this.items[index].quantity--
-            } else {
-                this.items.splice(index, 1)
-            }
-        }
+        this.items = this.items
+            .map(item => {
+                if (item.product.id === productId) {
+                    return {
+                        ...item,
+                        quantity: item.quantity - 1
+                    }
+                }
+                return item
+            })
+            .filter(item => item.quantity > 0)
     }
 
-    // ✅ AGORA FUNCIONA
     removeAll(productId: number) {
         this.items = this.items.filter(
             item => item.product.id !== productId

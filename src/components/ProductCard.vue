@@ -2,8 +2,17 @@
 import { defineComponent, PropType } from "vue"
 import type { Product } from "../model/product.model"
 
+// PrimeVue
+import Card from "primevue/card"
+import Button from "primevue/button"
+
 export default defineComponent({
   name: "ProductCard",
+
+  components: {
+    Card,
+    Button
+  },
 
   props: {
     product: {
@@ -35,120 +44,66 @@ export default defineComponent({
 </script>
 
 <template>
-  <div class="card">
+  <Card class="relative shadow-lg rounded-2xl p-3">
 
     <!-- BADGE DESCONTO -->
-    <div v-if="product.discount > 0" class="badge">
+    <div
+      v-if="product.discount > 0"
+      class="absolute top-2 left-2 bg-red-500 text-white text-xs px-2 py-1 rounded-lg"
+    >
       -{{ product.discount }}%
     </div>
 
     <!-- IMAGEM -->
-    <div class="image">
-      <span>📦</span>
-    </div>
+    <template #header>
+      <div class="h-32 bg-gray-100 flex items-center justify-center rounded-xl">
+        <span class="text-4xl">📦</span>
+      </div>
+    </template>
 
-    <!-- INFO -->
-    <div class="info">
-      <h3>{{ product.name }}</h3>
-      <p class="category">{{ product.category.name }}</p>
+    <!-- CONTEÚDO -->
+    <template #content>
+      <h3 class="font-semibold text-lg">
+        {{ product.name }}
+      </h3>
+
+      <p class="text-sm text-gray-500">
+        {{ product.category.name }}
+      </p>
 
       <!-- PREÇO -->
-      <div v-if="product.discount > 0">
-        <p class="old">
-          {{ formatPrice(product.price) }}
-        </p>
-        <p class="price">
-          {{ formatPrice(getDiscountedPrice()) }}
-        </p>
+      <div class="mt-2">
+
+        <!-- COM DESCONTO -->
+        <div v-if="product.discount > 0">
+          <p class="text-sm line-through text-gray-400">
+            {{ formatPrice(product.price) }}
+          </p>
+
+          <p class="text-xl font-bold text-green-600">
+            {{ formatPrice(getDiscountedPrice()) }}
+          </p>
+        </div>
+
+        <!-- SEM DESCONTO -->
+        <div v-else>
+          <p class="text-xl font-bold text-green-600">
+            {{ formatPrice(product.price) }}
+          </p>
+        </div>
+
       </div>
+    </template>
 
-      <div v-else>
-        <p class="price">
-          {{ formatPrice(product.price) }}
-        </p>
-      </div>
-    </div>
+    <!-- AÇÕES -->
+    <template #footer>
+      <Button
+        label="Adicionar"
+        icon="pi pi-shopping-cart"
+        class="w-full"
+        @click="handleAdd"
+      />
+    </template>
 
-    <!-- BOTÃO -->
-    <button @click="handleAdd">
-      🛒 Adicionar
-    </button>
-
-  </div>
+  </Card>
 </template>
-
-<style scoped>
-.card {
-  width: 220px;
-  border-radius: 12px;
-  padding: 15px;
-  background: white;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-  position: relative;
-  transition: 0.3s;
-}
-
-.card:hover {
-  transform: translateY(-5px);
-}
-
-.badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  background: #ff4d4d;
-  color: white;
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-}
-
-.image {
-  height: 120px;
-  background: #f5f5f5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 40px;
-  border-radius: 10px;
-  margin-bottom: 10px;
-}
-
-.info h3 {
-  margin: 0;
-  font-size: 16px;
-}
-
-.category {
-  font-size: 12px;
-  color: gray;
-}
-
-.old {
-  text-decoration: line-through;
-  color: gray;
-  font-size: 13px;
-}
-
-.price {
-  font-size: 18px;
-  font-weight: bold;
-  color: #2e7d32;
-}
-
-button {
-  margin-top: 10px;
-  width: 100%;
-  padding: 8px;
-  border: none;
-  border-radius: 8px;
-  background: #1976d2;
-  color: white;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-button:hover {
-  background: #125ea2;
-}
-</style>
