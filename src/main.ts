@@ -1,10 +1,10 @@
 import { createApp } from 'vue'
 import App from './App.vue'
+import router from './router'
 
 import PrimeVue from 'primevue/config'
 import Aura from '@primevue/themes/aura'
 
-// ✅ IMPORTANTE
 import ConfirmationService from 'primevue/confirmationservice'
 
 import 'primeicons/primeicons.css'
@@ -19,5 +19,6 @@ app.use(PrimeVue, {
 })
 
 app.use(ConfirmationService)
+app.use(router)
 
 app.mount('#app')

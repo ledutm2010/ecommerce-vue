@@ -6,5 +6,5 @@ export interface Product {
     price: number
     image: string
     category: Category
-    discount: number
+    discount?: number
 }

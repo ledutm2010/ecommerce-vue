@@ -44,7 +44,7 @@ export default defineComponent({
 </script>
 
 <template>
-  <Card class="relative shadow-lg rounded-2xl p-3">
+  <Card class="relative shadow-lg rounded-2xl p-3 hover:shadow-xl transition">
 
     <!-- BADGE DESCONTO -->
     <div
@@ -74,7 +74,6 @@ export default defineComponent({
       <!-- PREÇO -->
       <div class="mt-2">
 
-        <!-- COM DESCONTO -->
         <div v-if="product.discount > 0">
           <p class="text-sm line-through text-gray-400">
             {{ formatPrice(product.price) }}
@@ -85,7 +84,6 @@ export default defineComponent({
           </p>
         </div>
 
-        <!-- SEM DESCONTO -->
         <div v-else>
           <p class="text-xl font-bold text-green-600">
             {{ formatPrice(product.price) }}
@@ -97,12 +95,26 @@ export default defineComponent({
 
     <!-- AÇÕES -->
     <template #footer>
-      <Button
-        label="Adicionar"
-        icon="pi pi-shopping-cart"
-        class="w-full"
-        @click="handleAdd"
-      />
+      <div class="flex flex-col gap-2">
+
+        <!-- ✅ CORRETO: botão com navegação -->
+        <Button
+          label="Ver detalhes"
+          severity="secondary"
+          class="w-full"
+          as="router-link"
+          :to="`/product/${product.id}`"
+        />
+
+        <!-- EXISTENTE -->
+        <Button
+          label="Adicionar"
+          icon="pi pi-shopping-cart"
+          class="w-full"
+          @click="handleAdd"
+        />
+
+      </div>
     </template>
 
   </Card>

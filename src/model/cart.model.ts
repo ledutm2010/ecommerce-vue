@@ -14,41 +14,42 @@ export class Cart {
         )
 
         if (exists) {
-            this.items = this.items.map(item => {
-                if (item.product.id === product.id) {
-                    return {
-                        ...item,
-                        quantity: item.quantity + quantity
-                    }
-                }
-                return item
-            })
+            this.items = this.items.map(item =>
+                item.product.id === product.id
+                    ? { ...item, quantity: item.quantity + quantity }
+                    : item
+            )
         } else {
             this.items = [
                 ...this.items,
                 { product, quantity }
             ]
         }
+
+        // 🔥 força reatividade
+        this.items = [...this.items]
     }
 
     removeItem(productId: number) {
         this.items = this.items
-            .map(item => {
-                if (item.product.id === productId) {
-                    return {
-                        ...item,
-                        quantity: item.quantity - 1
-                    }
-                }
-                return item
-            })
+            .map(item =>
+                item.product.id === productId
+                    ? { ...item, quantity: item.quantity - 1 }
+                    : item
+            )
             .filter(item => item.quantity > 0)
+
+        // 🔥 força reatividade
+        this.items = [...this.items]
     }
 
     removeAll(productId: number) {
         this.items = this.items.filter(
             item => item.product.id !== productId
         )
+
+        // 🔥 força reatividade
+        this.items = [...this.items]
     }
 
     getTotalItems(): number {

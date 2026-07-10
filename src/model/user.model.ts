@@ -1,6 +1,6 @@
 export enum Role {
     ADMIN = "ADMIN",
-    CUSTOMER = "CUSTOMER"
+    CUSTOMER = "USER"
 }
 
 export class User {
