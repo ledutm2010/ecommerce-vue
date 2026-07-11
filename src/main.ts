@@ -1,16 +1,21 @@
-import { createApp } from 'vue'
-import App from './App.vue'
-import router from './router'
+import { createApp } from "vue"
+import { createPinia } from "pinia"
 
-import PrimeVue from 'primevue/config'
-import Aura from '@primevue/themes/aura'
+import App from "./App.vue"
+import router from "./router"
 
-import ConfirmationService from 'primevue/confirmationservice'
+import PrimeVue from "primevue/config"
+import Aura from "@primevue/themes/aura"
 
-import 'primeicons/primeicons.css'
-import './style.css'
+import ConfirmationService from "primevue/confirmationservice"
+import ToastService from "primevue/toastservice"
+
+import "primeicons/primeicons.css"
+import "./style.css"
 
 const app = createApp(App)
+
+app.use(createPinia())
 
 app.use(PrimeVue, {
   theme: {
@@ -19,6 +24,8 @@ app.use(PrimeVue, {
 })
 
 app.use(ConfirmationService)
+app.use(ToastService)
+
 app.use(router)
 
-app.mount('#app')
+app.mount("#app")
