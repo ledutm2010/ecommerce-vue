@@ -1,21 +1,22 @@
 import express from "express";
 import cors from "cors";
 
-import { logger } from "./middleware/logger";
+import productsRouter from "./routes/products";
+import ordersRouter from "./routes/orders";
 
-import productRoutes from "./routes/products";
-import orderRoutes from "./routes/orders";
+import categoryRouter from "./routes/category_router";
+import productRouter from "./routes/product_router";
 
 const app = express();
 
 app.use(cors());
-
 app.use(express.json());
 
-app.use(logger);
+app.use("/products", productsRouter);
+app.use("/orders", ordersRouter);
 
-app.use("/products", productRoutes);
-
-app.use("/orders", orderRoutes);
+// NOVAS ROTAS
+app.use("/category", categoryRouter);
+app.use("/products", productRouter);
 
 export default app;
