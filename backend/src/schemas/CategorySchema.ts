@@ -17,7 +17,7 @@ export const categoryQueryPaginationSchema = z.object({
 
 // /category/:id
 export const categoryParamsSchema = z.object({
-  id: z.uuid()
+  id: z.string().uuid()
 })
 
 // POST /category

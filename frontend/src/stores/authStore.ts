@@ -1,119 +1,213 @@
-import { defineStore } from "pinia"
+import { defineStore } from "pinia";
+import { computed, ref } from "vue";
 
-interface User {
-  id: number
-  name: string
-  email: string
-  role: "USER" | "ADMIN"
+import { api } from "../api/api";
+
+export interface AuthUser {
+
+    id: string;
+
+    name: string;
+
+    email: string;
+
+    role: "ADMIN" | "USER";
+
 }
 
-export const useAuthStore = defineStore("auth", {
-  state: () => ({
-    user: null as User | null,
-    token: "",
-    loading: false
-  }),
+interface LoginResponse {
 
-  getters: {
-    isAuthenticated: (state) => state.user !== null
-  },
+    token: string;
 
-  actions: {
+    user: AuthUser;
 
-    async login(email: string, password: string) {
+}
 
-      this.loading = true
+export const useAuthStore = defineStore("auth", () => {
 
-      await new Promise(resolve => setTimeout(resolve, 1000))
+    // ======================================
+    // Estado
+    // ======================================
 
-      // ADMIN
-      if (
-        email === "admin@devstore.com" &&
-        password === "123456"
-      ) {
+    const token = ref<string | null>(
+        localStorage.getItem("token")
+    );
 
-        this.user = {
-          id: 1,
-          name: "Administrador",
-          email,
-          role: "ADMIN"
+    const user = ref<AuthUser | null>(
+
+        localStorage.getItem("user")
+            ? JSON.parse(localStorage.getItem("user")!)
+            : null
+
+    );
+
+    const loading = ref(false);
+
+    // ======================================
+    // Getters
+    // ======================================
+
+    const isAuthenticated = computed(() => !!token.value);
+
+    const isAdmin = computed(
+        () => user.value?.role === "ADMIN"
+    );
+
+    // ======================================
+    // Login
+    // ======================================
+
+    async function login(
+
+        email: string,
+
+        password: string
+
+    ) {
+
+        loading.value = true;
+
+        try {
+
+            const response =
+                await api.post<LoginResponse>(
+                    "/login",
+                    {
+                        email,
+                        password
+                    }
+                );
+
+            token.value = response.data.token;
+
+            user.value = response.data.user;
+
+            localStorage.setItem(
+                "token",
+                response.data.token
+            );
+
+            localStorage.setItem(
+                "user",
+                JSON.stringify(response.data.user)
+            );
+
         }
 
-        this.token = "token_admin"
+        finally {
 
-        this.loading = false
-        return true
-      }
+            loading.value = false;
 
-      // USER
-      if (
-        email === "user@devstore.com" &&
-        password === "123456"
-      ) {
-
-        this.user = {
-          id: 2,
-          name: "Cliente",
-          email,
-          role: "USER"
         }
 
-        this.token = "token_user"
-
-        this.loading = false
-        return true
-      }
-
-      // Login inválido
-      this.loading = false
-
-      throw new Error("Credenciais inválidas")
-    },
-
-    async register(name: string, email: string, password: string) {
-
-      this.loading = true
-
-      await new Promise(resolve => setTimeout(resolve, 1000))
-
-      this.user = {
-        id: Date.now(),
-        name,
-        email,
-        role: "USER"
-      }
-
-      this.token = "token_user"
-
-      this.loading = false
-    },
-
-    loginAsUser() {
-      this.user = {
-        id: 1,
-        name: "Cliente",
-        email: "user@devstore.com",
-        role: "USER"
-      }
-
-      this.token = "token_user"
-    },
-
-    loginAsAdmin() {
-      this.user = {
-        id: 2,
-        name: "Administrador",
-        email: "admin@devstore.com",
-        role: "ADMIN"
-      }
-
-      this.token = "token_admin"
-    },
-
-    logout() {
-      this.user = null
-      this.token = ""
     }
 
-  }
-})
+    // ======================================
+    // Cadastro
+    // ======================================
+
+    async function register(
+
+        name: string,
+
+        email: string,
+
+        password: string
+
+    ) {
+
+        loading.value = true;
+
+        try {
+
+            await api.post(
+                "/users",
+                {
+                    name,
+                    email,
+                    password
+                }
+            );
+
+            // Login automático
+
+            await login(
+                email,
+                password
+            );
+
+        }
+
+        finally {
+
+            loading.value = false;
+
+        }
+
+    }
+
+    // ======================================
+    // Logout
+    // ======================================
+
+    function logout() {
+
+        token.value = null;
+
+        user.value = null;
+
+        localStorage.removeItem("token");
+
+        localStorage.removeItem("user");
+
+    }
+
+    // ======================================
+    // Restaurar Sessão
+    // ======================================
+
+    function restoreSession() {
+
+        const savedToken =
+            localStorage.getItem("token");
+
+        const savedUser =
+            localStorage.getItem("user");
+
+        if (
+            savedToken &&
+            savedUser
+        ) {
+
+            token.value = savedToken;
+
+            user.value =
+                JSON.parse(savedUser);
+
+        }
+
+    }
+
+    return {
+
+        token,
+
+        user,
+
+        loading,
+
+        isAuthenticated,
+
+        isAdmin,
+
+        login,
+
+        register,
+
+        logout,
+
+        restoreSession
+
+    };
+
+});

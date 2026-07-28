@@ -1,31 +1,56 @@
-import { createApp } from "vue"
-import { createPinia } from "pinia"
+import { createApp } from "vue";
+import { createPinia } from "pinia";
 
-import App from "./App.vue"
-import router from "./router"
+import App from "./App.vue";
+import router from "./router";
 
-import PrimeVue from "primevue/config"
-import Aura from "@primevue/themes/aura"
+import PrimeVue from "primevue/config";
+import Aura from "@primevue/themes/aura";
 
-import ConfirmationService from "primevue/confirmationservice"
-import ToastService from "primevue/toastservice"
+import ToastService from "primevue/toastservice";
+import ConfirmationService from "primevue/confirmationservice";
 
-import "primeicons/primeicons.css"
-import "./style.css"
+import "primeicons/primeicons.css";
+import "./style.css";
 
-const app = createApp(App)
+const app = createApp(App);
 
-app.use(createPinia())
+// ======================================
+// Pinia
+// ======================================
+
+app.use(createPinia());
+
+// ======================================
+// PrimeVue
+// ======================================
 
 app.use(PrimeVue, {
-  theme: {
-    preset: Aura
-  }
-})
 
-app.use(ConfirmationService)
-app.use(ToastService)
+    theme: {
 
-app.use(router)
+        preset: Aura
 
-app.mount("#app")
+    }
+
+});
+
+// ======================================
+// PrimeVue Services
+// ======================================
+
+app.use(ToastService);
+
+app.use(ConfirmationService);
+
+// ======================================
+// Router
+// ======================================
+
+app.use(router);
+
+// ======================================
+// Inicialização
+// ======================================
+
+app.mount("#app");

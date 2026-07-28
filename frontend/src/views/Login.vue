@@ -82,7 +82,7 @@ async function login() {
     } else {
 
       if (auth.user?.role === "ADMIN") {
-        router.push("/admin/products")
+        router.push("/admin/dashboard")
       } else {
         router.push("/")
       }

@@ -1,10 +1,11 @@
-import { Category } from "./category.model"
+import type { Category } from "./category.model";
 
 export interface Product {
-    id: number
-    name: string
-    price: number
-    image: string
-    category: Category
-    discount?: number
+    id: string;
+    name: string;
+    price: number;
+    stock: number;
+    category: Category;
+    image?: string;
+    discount?: number;
 }

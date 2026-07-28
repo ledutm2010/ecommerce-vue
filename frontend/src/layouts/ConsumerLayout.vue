@@ -46,7 +46,7 @@ function register() {
 // DASHBOARD (ADMIN)
 function goDashboard() {
   menuOpen.value = false
-  router.push("/admin/products")
+  router.push("/admin/dashboard")
 }
 
 // LOGOUT

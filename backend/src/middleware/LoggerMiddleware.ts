@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 
-export function logger(
+export function loggerMiddleware(
   req: Request,
   res: Response,
   next: NextFunction

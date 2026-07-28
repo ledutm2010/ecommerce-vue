@@ -3,11 +3,9 @@ export enum Role {
     CUSTOMER = "USER"
 }
 
-export class User {
-    constructor(
-        public id: number,
-        public username: string,
-        public email: string,
-        public role: Role
-    ) {}
+export interface User {
+    id: string;
+    username: string;
+    email: string;
+    role: Role;
 }

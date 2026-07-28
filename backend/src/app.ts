@@ -1,22 +1,34 @@
 import express from "express";
 import cors from "cors";
 
-import productsRouter from "./routes/products";
-import ordersRouter from "./routes/orders";
+import authRouter from "./routes/AuthRouter";
+import userRouter from "./routes/UserRouter";
+import categoryRouter from "./routes/CategoryRouter";
+import productRouter from "./routes/ProductRouter";
 
-import categoryRouter from "./routes/category_router";
-import productRouter from "./routes/product_router";
+import { loggerMiddleware } from "./middleware/LoggerMiddleware";
+import { errorMiddleware } from "./middleware/ErrorMiddleware";
 
 const app = express();
 
 app.use(cors());
+
+app.use(loggerMiddleware);
+
 app.use(express.json());
 
-app.use("/products", productsRouter);
-app.use("/orders", ordersRouter);
+// Públicas
+app.use(authRouter);
 
-// NOVAS ROTAS
-app.use("/category", categoryRouter);
+// Usuários
+app.use("/users", userRouter);
+
+// Categorias
+app.use("/categories", categoryRouter);
+
+// Produtos
 app.use("/products", productRouter);
+
+app.use(errorMiddleware);
 
 export default app;

@@ -5,6 +5,7 @@ export function validateData(
     schema: ZodSchema,
     source: "body" | "params" | "query" = "body"
 ) {
+
     return (
         req: Request,
         res: Response,
@@ -14,15 +15,21 @@ export function validateData(
         const result = schema.safeParse(req[source]);
 
         if (!result.success) {
+
             return res.status(400).json({
+
                 message: "Dados inválidos.",
+
                 errors: result.error.format()
+
             });
+
         }
 
-        // substitui pelos dados já validados
-        req[source] = result.data;
+        req[source] = result.data as typeof req[typeof source];
 
         next();
+
     };
+
 }
